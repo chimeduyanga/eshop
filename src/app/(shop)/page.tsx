@@ -124,13 +124,13 @@ export default async function HomePage() {
               {formatMnt(GIFTS_UNDER_MNT)}-өөс доош бэлэг <ArrowRightIcon className="size-4" />
             </Link>
           </div>
-          <div className="relative grid min-h-72 grid-cols-2 gap-px bg-border/40">
-            {gifts.slice(0, 4).map((p) => (
-              <Link key={p.id} href={`/products/${p.slug}`} className="relative block min-h-36 bg-muted">
-                <ProductImage src={p.image} alt={p.name} sizes="(min-width: 768px) 25vw, 50vw" />
-              </Link>
-            ))}
-            <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-1/4 bg-linear-to-r from-secondary md:block" />
+          <div className="relative min-h-72">
+            <ProductImage
+              src="/images/gift-edit.webp"
+              alt="Боодолтой бэлэг, шавар аяга, лаа, мериносын ороолт"
+              sizes="(min-width: 768px) 50vw, 100vw"
+            />
+            <div className="absolute inset-y-0 left-0 hidden w-1/4 bg-linear-to-r from-secondary md:block" />
           </div>
         </div>
       </section>

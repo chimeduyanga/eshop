@@ -175,7 +175,7 @@ Partial unique index: `payments(orderId) WHERE status IN ('creating','open')`.
 
 **Танаас:** ImageKit бүртгэл, `NEXT_PUBLIC_IMAGEKIT_*`, `IMAGEKIT_PRIVATE_KEY`.
 
-**Тэмдэглэл (3-р үе, 2026-12-18):** ImageKit-гүйгээр дуусгасан — каталогийн зураг `public/placeholders/*.svg` (`node scripts/gen-placeholders.ts`-аар үүсгэсэн өөрийн зураг). ImageKit 6-р үеийн admin upload-д заавал. Hero видеоны оронд scroll-оор өдөр→шөнө болдог CSS өрөө (лицензтэй видео гарахад солино, E2). Сагсны товч 4-р үе хүртэл toast л харуулна.
+**Тэмдэглэл (3-р үе, 2026-12-18):** ImageKit-гүйгээр дуусгасан — каталогийн зураг `public/placeholders/*.svg` (`node scripts/gen-placeholders.ts`-аар үүсгэсэн өөрийн зураг). ImageKit 6-р үеийн admin upload-д заавал. Hero видеоны оронд scroll-оор өдөр→шөнө болдог CSS өрөө (лицензтэй видео гарахад солино, E2). Сагсны товч 4-р үе хүртэл toast л харуулна. **Шинэчлэл (2026-12-20):** багшийн зөвшөөрлөөр хичээлийн зураг (`public/images/*.webp`) болон hero видео (`public/video/`) орсон; SVG placeholder-ууд устсан.
 
 ### Үе 4 — Сагс, wishlist, compare · шалгуур: зочны сагс нэвтрэхэд нэгтгэгдэнэ
 1. Сагс: httpOnly `cart_id` cookie (30 хоног, `sameSite=lax`); cookie-оор зөвхөн эзэнгүй сагс; нэвтэрсний дараа нэг SQL statement-ээр нэгтгэх (мөр бүр ≤99).

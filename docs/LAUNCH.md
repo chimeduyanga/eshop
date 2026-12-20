@@ -127,7 +127,7 @@
 ## 7. ImageKit (зураг)
 
 - ☐ Production-д мөн ImageKit-ийн түлхүүрүүдийг (`NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT`, `NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY`, `IMAGEKIT_PRIVATE_KEY`) ашиглана.
-- ☐ Барааны бодит зургийг админ хэсгээс upload хийнэ (≤10MB зураг, ≤100MB видео). Одоогийн `public/placeholders/*.svg` зургууд түр зориулалттай.
+- ☐ Барааны бодит зургийг админ хэсгээс upload хийнэ (≤10MB зураг, ≤100MB видео). Одоогийн `public/images/*.webp` нь хичээлийн зураг (багшийн зөвшөөрлөөр) — бодит дэлгүүрт өөрийн барааны зургаар солино.
 
 ---
 

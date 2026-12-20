@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-label="Merino Crew Sweater">
-<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dbcbb8"/><stop offset="1" stop-color="#eee6dc"/></linearGradient></defs>
-<rect width="400" height="500" fill="url(#g)"/>
-<rect y="400" width="400" height="100" fill="#b5a48c" opacity=".08"/>
-<path d="M164 150 L264 150 L334 200 L309 250 L279 230 L279 390 L149 390 L149 230 L119 250 L94 200 Z" fill="#d8ccbb" stroke="#b5a48c" stroke-width="2" stroke-linejoin="round"/>
-<path d="M192 150 Q214 175 236 150" fill="none" stroke="#b5a48c" stroke-width="3"/>
-<line x1="149" y1="375" x2="279" y2="375" stroke="#b5a48c" stroke-width="2"/>
-<text x="200" y="465" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#b5a48c" opacity=".75">Merino Crew Sweater</text>
-</svg>

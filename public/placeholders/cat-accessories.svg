@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-label="Аксессуар">
-<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe5d8"/><stop offset="1" stop-color="#dcc8b0"/></linearGradient></defs>
-<rect width="400" height="500" fill="url(#g)"/>
-<rect y="400" width="400" height="100" fill="#8c5d36" opacity=".08"/>
-<path d="M130 210 L270 210 L285 390 L115 390 Z" fill="#b07a4a"/>
-<path d="M165 215 Q165 140 200 140 Q235 140 235 215" fill="none" stroke="#8c5d36" stroke-width="7"/>
-<line x1="130" y1="235" x2="270" y2="235" stroke="#8c5d36" stroke-width="2" opacity=".6"/>
-<text x="200" y="465" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#8c5d36" opacity=".75">Аксессуар</text>
-</svg>

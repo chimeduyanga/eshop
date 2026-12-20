@@ -2,7 +2,7 @@ import Image from "next/image";
 import { StarIcon } from "lucide-react";
 import { cn, formatMnt } from "@/lib/utils";
 
-/** Catalog image (placeholder SVGs now, ImageKit URLs later). SVGs are served unoptimized automatically. */
+/** Catalog image (course photos in /images, ImageKit URLs for admin uploads). */
 export function ProductImage({
   src,
   alt,

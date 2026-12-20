@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-label="Terra Vase Trio">
-<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9c9b3"/><stop offset="1" stop-color="#ece4d8"/></linearGradient></defs>
-<rect width="400" height="500" fill="url(#g)"/>
-<rect y="400" width="400" height="100" fill="#b49a78" opacity=".08"/>
-<path d="M184 140 L244 140 L239 175 Q299 240 269 390 L159 390 Q129 240 189 175 Z" fill="#d8c6a8" stroke="#b49a78" stroke-width="2"/>
-<circle cx="179" cy="230" r="2.5" fill="#b49a78"/><circle cx="216" cy="283" r="2.5" fill="#b49a78"/><circle cx="253" cy="336" r="2.5" fill="#b49a78"/><circle cx="210" cy="249" r="2.5" fill="#b49a78"/><circle cx="247" cy="302" r="2.5" fill="#b49a78"/><circle cx="204" cy="355" r="2.5" fill="#b49a78"/>
-<text x="200" y="465" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#b49a78" opacity=".75">Terra Vase Trio</text>
-</svg>

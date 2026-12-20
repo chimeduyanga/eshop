@@ -82,7 +82,7 @@ test("header combobox suggests products and opens the full search on Enter", asy
   expect(await gridNames(page)).toContain("Merino Crew Sweater");
 });
 
-test("product page: a size is required; color switches the photo", async ({ page }) => {
+test("product page: a size is required; a color without its own photo keeps the gallery", async ({ page }) => {
   await page.goto("/products/merino-crew-sweater");
   await expect(page.getByRole("heading", { level: 1, name: "Merino Crew Sweater" })).toBeVisible();
   await page.getByRole("button", { name: "Сагсанд нэмэх" }).click();
@@ -90,7 +90,8 @@ test("product page: a size is required; color switches the photo", async ({ page
   await expect(page.getByRole("button", { name: "XL" })).toBeDisabled(); // sold out
 
   await page.getByRole("button", { name: "Charcoal" }).click();
-  await expect(page.locator('img[src*="merino-crew-sweater-charcoal"]').first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Charcoal" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('img[src*="l-merino-crew-sweater"]').first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Хамт сайхан зохицоно" })).toBeVisible();
 });
 

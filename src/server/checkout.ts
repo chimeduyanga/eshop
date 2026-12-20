@@ -65,7 +65,7 @@ export async function priceCart(db: AppDb, cartId: string): Promise<PricedLine[]
     name: r.name,
     sku: r.sku,
     options: [r.color, r.size].filter(Boolean).join(" · ") || null,
-    imageUrl: r.colors.find((c) => c.name === r.color)?.image ?? r.image ?? "/placeholders/cat-living.svg",
+    imageUrl: r.colors.find((c) => c.name === r.color)?.image ?? r.image ?? "/images/cat-living.webp",
     unitPriceMnt: r.unitPriceMnt,
     qty: r.qty,
     stock: r.stock,

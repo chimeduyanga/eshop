@@ -5,7 +5,7 @@ export type Analysis = { attributes: string[]; matches: [slug: string, score: nu
 
 export const EXAMPLES: { src: string; label: string; analysis: Analysis }[] = [
   {
-    src: "/placeholders/cat-lighting.svg",
+    src: "/images/cat-lighting.webp",
     label: "Уншлагын булан",
     analysis: {
       attributes: ["Ширээний гэрэл", "Маалинган бүрхүүл", "Дулаан 2700K туяа", "Чулуу ба шавар", "Зааны яс / элсэн өнгө"],
@@ -13,7 +13,7 @@ export const EXAMPLES: { src: string; label: string; analysis: Analysis }[] = [
     },
   },
   {
-    src: "/placeholders/cat-knitwear.svg",
+    src: "/images/cat-knitwear.webp",
     label: "Өвлийн сүлжмэл",
     analysis: {
       attributes: ["Сүлжмэл", "Бүдүүн бүтэц", "Овъёос, тэмээн шаргал өнгө", "Ноос", "Сул загвар"],
@@ -21,7 +21,7 @@ export const EXAMPLES: { src: string; label: string; analysis: Analysis }[] = [
     },
   },
   {
-    src: "/placeholders/cat-ceramics.svg",
+    src: "/images/cat-ceramics.webp",
     label: "Тавиурын чимэглэл",
     analysis: {
       attributes: ["Шавар эдлэл", "Гөлгөр биш паалан", "Байгалийн хэлбэр", "Шороон өнгө", "Гар урлал"],

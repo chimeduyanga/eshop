@@ -1,7 +1,8 @@
 // Seed data for scripts/seed.ts — placeholder catalog (ASSUMPTION E2: replace with real products before launch).
 // Plain data, no imports: plain Node runs this file.
 // Prices: reference USD × 3,500, rounded to 1,000₮ (ASSUMPTION D3) — awaiting owner approval.
-// Images point to /placeholders/* (generated in phase 3); the reference repo's photos are not licensed.
+// Images: course photos in /images/* (shared by the teacher with permission). Gallery = product photo + category photo,
+// as in the reference; Charcoal merino has no photo of its own, so it falls back to the gallery.
 
 type Color = { name: string; hex: string; image?: string };
 type SeedProduct = {
@@ -23,7 +24,7 @@ type SeedProduct = {
 type Status = "pending" | "paid" | "processing" | "shipped" | "delivered" | "cancelled" | "refunded" | "partially_refunded";
 type LineSpec = [slug: string, qty: number, options?: string];
 
-const img = (name: string) => `/placeholders/${name}.svg`;
+const img = (name: string) => `/images/${name}.webp`;
 const SHIPPING_SPEC: [string, string] = ["Хүргэлт", "300,000₮-өөс дээш үнэгүй · Улаанбаатарт 2–3 хоног"];
 
 export const categories = [
@@ -42,7 +43,7 @@ export const products: SeedProduct[] = [
     category: "living",
     priceMnt: 1_190_000,
     compareAtMnt: 1_470_000,
-    gallery: [img("arc-walnut-side-table-1"), img("arc-walnut-side-table-2")],
+    gallery: [img("l-arc-walnut-side-table"), img("cat-living")],
     stock: 14,
     description:
       "Америк хушны ганц хэсэг модоор эргүүлж хийсэн Arc жижиг ширээ нь ямар ч талаас харахад гоё, элсэн цаг хэлбэрийн зөөлөн хөлтэй. Буйдан эсвэл ном унших сандлын хажууд дэнлүү, ном, халуун ундаа багтах хэмжээтэй.",
@@ -61,7 +62,7 @@ export const products: SeedProduct[] = [
     name: "Pleated Linen Table Lamp",
     category: "lighting",
     priceMnt: 522_000,
-    gallery: [img("pleated-linen-table-lamp-1"), img("pleated-linen-table-lamp-2")],
+    gallery: [img("l-pleated-linen-table-lamp"), img("cat-lighting")],
     stock: 4,
     description:
       "Гараар хуниасласан зааны ясан өнгийн маалинган бүрхүүл, судалтай шавар суурьтай. Асаахад маалинга нь зөөлөн хув өнгөөр гэрэлтэж, оффис бус, үдшийн тухтай орчин бүрдүүлнэ.",
@@ -80,7 +81,7 @@ export const products: SeedProduct[] = [
     name: "Dune Stoneware Vase",
     category: "ceramics",
     priceMnt: 238_000,
-    gallery: [img("dune-stoneware-vase-1"), img("dune-stoneware-vase-2")],
+    gallery: [img("l-dune-stoneware-vase"), img("cat-ceramics")],
     stock: 32,
     description:
       "Хуурай элсэн өнгийн, зөөлөн цэгэн хээтэй паалантай өндөр нарийн ваар. Ганцаараа ч бүрэн төгс, нэг хатаасан цэцэгтэй бол бүр ч гоё.",
@@ -99,10 +100,10 @@ export const products: SeedProduct[] = [
     category: "knitwear",
     priceMnt: 343_000,
     compareAtMnt: 448_000,
-    gallery: [img("merino-crew-sweater-1"), img("merino-crew-sweater-2")],
+    gallery: [img("l-merino-crew-sweater"), img("cat-knitwear")],
     colors: [
-      { name: "Oat", hex: "#d8ccbb", image: img("merino-crew-sweater-1") },
-      { name: "Charcoal", hex: "#4a4744", image: img("merino-crew-sweater-charcoal") },
+      { name: "Oat", hex: "#d8ccbb", image: img("l-merino-crew-sweater") },
+      { name: "Charcoal", hex: "#4a4744" },
     ],
     sizes: ["XS", "S", "M", "L", "XL"],
     soldOutSizes: ["XL"],
@@ -123,7 +124,7 @@ export const products: SeedProduct[] = [
     name: "Cove Bouclé Lounge Chair",
     category: "living",
     priceMnt: 4_515_000,
-    gallery: [img("cove-boucle-lounge-chair-1"), img("cove-boucle-lounge-chair-2")],
+    gallery: [img("l-cove-boucle-lounge-chair"), img("cat-living")],
     stock: 6,
     isNew: true,
     description:
@@ -142,7 +143,7 @@ export const products: SeedProduct[] = [
     name: "Travertine Dome Lamp",
     category: "lighting",
     priceMnt: 1_012_000,
-    gallery: [img("travertine-dome-lamp-1"), img("travertine-dome-lamp-2")],
+    gallery: [img("l-travertine-dome-lamp"), img("cat-lighting")],
     stock: 9,
     isNew: true,
     description:
@@ -161,7 +162,7 @@ export const products: SeedProduct[] = [
     name: "Terra Vase Trio",
     category: "ceramics",
     priceMnt: 434_000,
-    gallery: [img("terra-vase-trio-1"), img("terra-vase-trio-2")],
+    gallery: [img("l-terra-vase-trio"), img("cat-ceramics")],
     stock: 18,
     description:
       "Цөцгий, цэгэн элсэн, тоосгон өнгийн гурван гар ваар, хамт тавихаар паалантсан. Бөөгнүүлж ч, тавиур дээр тараан ч тавьж болно.",
@@ -179,7 +180,7 @@ export const products: SeedProduct[] = [
     name: "Waffle Wool Throw",
     category: "textiles",
     priceMnt: 336_000,
-    gallery: [img("waffle-wool-throw-1"), img("waffle-wool-throw-2")],
+    gallery: [img("l-waffle-wool-throw"), img("cat-textiles")],
     colors: [{ name: "Oatmeal", hex: "#d9cdb9" }],
     stock: 27,
     description:
@@ -198,7 +199,7 @@ export const products: SeedProduct[] = [
     name: "Cable-Knit Cardigan",
     category: "knitwear",
     priceMnt: 588_000,
-    gallery: [img("cable-knit-cardigan-1"), img("cable-knit-cardigan-2")],
+    gallery: [img("l-cable-knit-cardigan"), img("cat-knitwear")],
     colors: [{ name: "Camel", hex: "#a8784b" }],
     sizes: ["XS", "S", "M", "L", "XL"],
     soldOutSizes: ["XS"],
@@ -220,7 +221,7 @@ export const products: SeedProduct[] = [
     name: "Everyday Leather Tote",
     category: "accessories",
     priceMnt: 858_000,
-    gallery: [img("everyday-leather-tote-1"), img("everyday-leather-tote-2")],
+    gallery: [img("l-everyday-leather-tote"), img("cat-accessories")],
     colors: [{ name: "Tan", hex: "#b07a4a" }],
     stock: 3,
     description:
@@ -239,7 +240,7 @@ export const products: SeedProduct[] = [
     name: "Speckled Mug, Set of 2",
     category: "ceramics",
     priceMnt: 147_000,
-    gallery: [img("speckled-mug-set-1"), img("speckled-mug-set-2")],
+    gallery: [img("l-speckled-mug-set"), img("cat-ceramics")],
     stock: 60,
     isNew: true,
     description:
@@ -258,7 +259,7 @@ export const products: SeedProduct[] = [
     name: "Cashmere Rib Beanie",
     category: "accessories",
     priceMnt: 203_000,
-    gallery: [img("cashmere-rib-beanie-1"), img("cashmere-rib-beanie-2")],
+    gallery: [img("l-cashmere-rib-beanie"), img("cat-accessories")],
     colors: [{ name: "Oatmeal", hex: "#d6c9b5" }],
     stock: 35,
     description:
