@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-label="Нэхмэл эдлэл">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe8dd"/><stop offset="1" stop-color="#ddd0bd"/></linearGradient></defs>
+<rect width="400" height="500" fill="url(#g)"/>
+<rect y="400" width="400" height="100" fill="#b8a68b" opacity=".08"/>
+<rect x="110" y="150" width="180" height="240" rx="10" fill="#d9cdb9" stroke="#b8a68b" stroke-width="2"/>
+<line x1="110" y1="180" x2="290" y2="180" stroke="#b8a68b" stroke-width="2" opacity=".6"/><line x1="110" y1="210" x2="290" y2="210" stroke="#b8a68b" stroke-width="2" opacity=".6"/><line x1="110" y1="240" x2="290" y2="240" stroke="#b8a68b" stroke-width="2" opacity=".6"/><line x1="110" y1="270" x2="290" y2="270" stroke="#b8a68b" stroke-width="2" opacity=".6"/><line x1="110" y1="300" x2="290" y2="300" stroke="#b8a68b" stroke-width="2" opacity=".6"/><line x1="110" y1="330" x2="290" y2="330" stroke="#b8a68b" stroke-width="2" opacity=".6"/><line x1="110" y1="360" x2="290" y2="360" stroke="#b8a68b" stroke-width="2" opacity=".6"/>
+<line x1="140" y1="150" x2="140" y2="390" stroke="#b8a68b" stroke-width="2" opacity=".6"/><line x1="170" y1="150" x2="170" y2="390" stroke="#b8a68b" stroke-width="2" opacity=".6"/><line x1="200" y1="150" x2="200" y2="390" stroke="#b8a68b" stroke-width="2" opacity=".6"/><line x1="230" y1="150" x2="230" y2="390" stroke="#b8a68b" stroke-width="2" opacity=".6"/><line x1="260" y1="150" x2="260" y2="390" stroke="#b8a68b" stroke-width="2" opacity=".6"/>
+<text x="200" y="465" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#b8a68b" opacity=".75">Нэхмэл эдлэл</text>
+</svg>

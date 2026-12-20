@@ -1,0 +1,114 @@
+# CI (phase 10). Setup: docs/LAUNCH.md § 9 "GitHub Actions".
+#   check — lint, typecheck, unit tests (PGlite in memory: no secrets, no network database).
+#   e2e   — a throwaway Neon branch (copy of NEON_PARENT_BRANCH, Neon Auth included) → migrate → build → Playwright,
+#           then the branch is deleted. Payments, AI and email run in mock / "skipped" mode; nothing real is charged or sent.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  e2e:
+    needs: check
+    # Needs the Neon project (repository variables + secrets). Skipped on forks and until it's configured.
+    if: ${{ vars.NEON_PROJECT_ID != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      VERIFY_MN_MODE: mock
+      EBARIMT_ENABLED: "false"
+      AI_MODE: mock
+      EMAIL_FROM: "Maison <ci@example.com>"
+      SHOW_SAMPLE_CONTENT: "true"
+      NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT: ${{ vars.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT }}
+      NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY: ${{ vars.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY }}
+      IMAGEKIT_PRIVATE_KEY: ${{ secrets.IMAGEKIT_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+
+      - name: Per-run secrets (random, never stored)
+        run: |
+          for name in NEON_AUTH_COOKIE_SECRET VERIFY_MN_CALLBACK_SECRET CRON_SECRET; do
+            value=$(openssl rand -base64 32)
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+          echo "BRANCH_EXPIRES_AT=$(date -u --date '+1 day' +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_ENV"
+
+      - name: Create Neon branch
+        id: neon
+        uses: neondatabase/create-branch-action@v6
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+          parent_branch: ${{ vars.NEON_PARENT_BRANCH }}
+          branch_name: ci-${{ github.run_id }}-${{ github.run_attempt }}
+          expires_at: ${{ env.BRANCH_EXPIRES_AT }}
+          get_auth_url: true
+
+      - name: Point the app at the branch
+        run: |
+          {
+            echo "DATABASE_URL=${{ steps.neon.outputs.db_url_pooled }}"
+            echo "DATABASE_URL_UNPOOLED=${{ steps.neon.outputs.db_url }}"
+            echo "NEON_AUTH_BASE_URL=${{ steps.neon.outputs.auth_url }}"
+          } >> "$GITHUB_ENV"
+
+      - name: Migrate
+        run: npm run db:migrate
+
+      - name: Build
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright
+        run: npm run test:e2e
+
+      - name: Upload Playwright traces and screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Delete Neon branch
+        if: ${{ always() && steps.neon.outputs.branch_id != '' }}
+        uses: neondatabase/delete-branch-action@v3
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+          branch: ${{ steps.neon.outputs.branch_id }}

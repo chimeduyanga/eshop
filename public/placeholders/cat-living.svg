@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-label="Тавилга">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe6da"/><stop offset="1" stop-color="#dccbb6"/></linearGradient></defs>
+<rect width="400" height="500" fill="url(#g)"/>
+<rect y="400" width="400" height="100" fill="#6e4630" opacity=".08"/>
+<ellipse cx="200" cy="215" rx="110" ry="22" fill="#8a5a3b"/>
+<path d="M175 235 Q150 320 175 400 L225 400 Q250 320 225 235 Z" fill="#6e4630"/>
+<ellipse cx="200" cy="402" rx="60" ry="10" fill="#6e4630" opacity=".5"/>
+<text x="200" y="465" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#6e4630" opacity=".75">Тавилга</text>
+</svg>

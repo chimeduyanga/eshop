@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-label="Travertine Dome Lamp">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2cfae"/><stop offset="1" stop-color="#f3ead9"/></linearGradient></defs>
+<rect width="400" height="500" fill="url(#g)"/>
+<rect y="400" width="400" height="100" fill="#c9a97a" opacity=".08"/>
+<path d="M144 250 L284 250 L259 150 L169 150 Z" fill="#efe3cc" stroke="#c9a97a" stroke-width="3"/>
+<rect x="206" y="250" width="16" height="110" fill="#c9a97a"/>
+<ellipse cx="214" cy="370" rx="55" ry="16" fill="#c9a97a"/>
+<circle cx="214" cy="230" r="70" fill="#fff6dc" opacity=".35"/>
+<text x="200" y="465" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#c9a97a" opacity=".75">Travertine Dome Lamp</text>
+</svg>

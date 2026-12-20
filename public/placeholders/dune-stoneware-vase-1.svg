@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-label="Dune Stoneware Vase">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ece4d8"/><stop offset="1" stop-color="#d9c9b3"/></linearGradient></defs>
+<rect width="400" height="500" fill="url(#g)"/>
+<rect y="400" width="400" height="100" fill="#b49a78" opacity=".08"/>
+<path d="M170 140 L230 140 L225 175 Q285 240 255 390 L145 390 Q115 240 175 175 Z" fill="#d8c6a8" stroke="#b49a78" stroke-width="2"/>
+<circle cx="165" cy="230" r="2.5" fill="#b49a78"/><circle cx="202" cy="283" r="2.5" fill="#b49a78"/><circle cx="239" cy="336" r="2.5" fill="#b49a78"/><circle cx="196" cy="249" r="2.5" fill="#b49a78"/><circle cx="233" cy="302" r="2.5" fill="#b49a78"/><circle cx="190" cy="355" r="2.5" fill="#b49a78"/>
+<text x="200" y="465" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#b49a78" opacity=".75">Dune Stoneware Vase</text>
+</svg>
