@@ -19,10 +19,10 @@ test("signed-out header offers sign-in", async ({ page }) => {
 
 test("home shows categories, featured products and the gift edit", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Өрөө бүрт дулаан, үнэ цэнэтэй зүйлс" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Өдөр тутмын амьдралд зориулсан/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Керамик/ }).first()).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Хамгийн их таалагдсан" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /350,000₮-өөс доош бэлэг/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Онцлох цуглуулга" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Бэлгийн сонголт/ })).toBeVisible();
 });
 
 test("a filtered URL restores the same results, sort and form state after reload", async ({ page }) => {
@@ -91,7 +91,7 @@ test("product page: a size is required; color switches the photo", async ({ page
 
   await page.getByRole("button", { name: "Charcoal" }).click();
   await expect(page.locator('img[src*="merino-crew-sweater-charcoal"]').first()).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Төстэй бараа" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Хамт сайхан зохицоно" })).toBeVisible();
 });
 
 test("unknown product and category show the shop's 404", async ({ page }) => {

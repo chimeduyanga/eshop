@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: PageProps<"/products/[slug]">
 
 export default function ProductPage({ params }: PageProps<"/products/[slug]">) {
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 md:py-12">
+    <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:py-12">
       <Suspense fallback={<ProductSkeleton />}>
         <Product params={params} />
       </Suspense>
@@ -61,50 +61,36 @@ async function Product({ params }: Pick<PageProps<"/products/[slug]">, "params">
   if (!data) notFound();
   const { product, category, variants, media, related } = data;
 
-  return (
-    <div className="space-y-24">
-      <div className="space-y-6">
-        <nav aria-label="Байршил" className="text-xs text-muted-foreground">
-          <ol className="flex flex-wrap items-center gap-1.5">
-            <li>
-              <Link href="/" className="hover:text-foreground">Нүүр</Link>
-            </li>
-            <li aria-hidden>/</li>
-            <li>
-              <Link href={`/categories/${category.slug}`} className="hover:text-foreground">{category.name}</Link>
-            </li>
-            <li aria-hidden>/</li>
-            <li aria-current="page" className="text-foreground">{product.name}</li>
-          </ol>
-        </nav>
-        <div className="space-y-2">
-          <h1 className="font-heading text-4xl font-medium tracking-tight md:text-5xl">{product.name}</h1>
-          {product.ratingCount > 0 && (
-            <a href="#reviews" className="inline-flex">
-              <Stars value={product.ratingAvg} count={product.ratingCount} />
-            </a>
-          )}
-        </div>
-        <ProductPurchase productId={product.id} slug={product.slug} name={product.name} colors={product.colors} variants={variants} media={media} />
-      </div>
+  const intro = (
+    <>
+      <p className="text-xs tracking-[0.25em] text-muted-foreground uppercase">{category.name}</p>
+      <h1 className="mt-3 font-heading text-4xl leading-tight tracking-tight sm:text-5xl">{product.name}</h1>
+      {product.ratingCount > 0 && (
+        <a href="#reviews" className="mt-4 flex w-fit items-center gap-2 text-sm">
+          <Stars value={product.ratingAvg} />
+          <span className="font-medium">{product.ratingAvg.toFixed(1)}</span>
+          <span className="text-muted-foreground underline-offset-4 hover:underline">{product.ratingCount} сэтгэгдэл</span>
+        </a>
+      )}
+    </>
+  );
 
-      <section aria-label="Дэлгэрэнгүй" className="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
-        <div className="space-y-5">
-          <p className="font-heading text-xl leading-relaxed">{product.description}</p>
-          {product.highlights.length > 0 && (
-            <ul className="space-y-2 text-sm">
+  const details = (
+    <Accordion defaultValue={["details"]} className="mt-8">
+      {product.highlights.length > 0 && (
+        <AccordionItem value="details">
+          <AccordionTrigger className="text-base">Дэлгэрэнгүй</AccordionTrigger>
+          <AccordionContent>
+            <ul className="list-disc space-y-1.5 pl-5 text-muted-foreground">
               {product.highlights.map((h) => (
-                <li key={h} className="flex gap-3">
-                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-caramel" />
-                  {h}
-                </li>
+                <li key={h}>{h}</li>
               ))}
             </ul>
-          )}
-        </div>
-        <Accordion defaultValue={["specs"]} className="border-t">
-          <AccordionItem value="specs">
-            <AccordionTrigger className="py-4 text-base">Үзүүлэлт</AccordionTrigger>
+          </AccordionContent>
+        </AccordionItem>
+      )}
+      <AccordionItem value="specs">
+            <AccordionTrigger className="text-base">Үзүүлэлт</AccordionTrigger>
             <AccordionContent>
               <dl className="divide-y text-sm">
                 {product.specs.map(([k, v]) => (
@@ -117,7 +103,7 @@ async function Product({ params }: Pick<PageProps<"/products/[slug]">, "params">
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="shipping">
-            <AccordionTrigger className="py-4 text-base">Хүргэлт ба буцаалт</AccordionTrigger>
+            <AccordionTrigger className="text-base">Хүргэлт ба буцаалт</AccordionTrigger>
             <AccordionContent className="space-y-2 text-muted-foreground">
               <p>Улаанбаатар хот дотор манай жолооч хүргэнэ: стандарт 2–3 хоног (7,000₮), шуурхай тухайн өдөртөө (15,000₮). 300,000₮-өөс дээш захиалгад стандарт хүргэлт үнэгүй.</p>
               <p>Ашиглаагүй, сав баглаа нь бүрэн барааг буцаах боломжтой. Нөхцөлийг{" "}
@@ -129,20 +115,52 @@ async function Product({ params }: Pick<PageProps<"/products/[slug]">, "params">
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="payment">
-            <AccordionTrigger className="py-4 text-base">Төлбөр</AccordionTrigger>
+            <AccordionTrigger className="text-base">Төлбөр</AccordionTrigger>
             <AccordionContent className="text-muted-foreground">
               <p>QPay-аар (Verify.MN) банкны аппаараа QR уншуулж төлнө. Үнэд НӨАТ багтсан; төлбөр баталгаажмагц eBarimt олгоно.</p>
             </AccordionContent>
           </AccordionItem>
-        </Accordion>
-      </section>
+    </Accordion>
+  );
 
-      <Reviews data={data} />
+  return (
+    <div>
+      <nav aria-label="Байршил" className="mb-8 text-xs text-muted-foreground">
+        <ol className="flex flex-wrap items-center gap-1.5">
+          <li>
+            <Link href="/products" className="hover:text-foreground">Дэлгүүр</Link>
+          </li>
+          <li aria-hidden>/</li>
+          <li>
+            <Link href={`/categories/${category.slug}`} className="hover:text-foreground">{category.name}</Link>
+          </li>
+          <li aria-hidden>/</li>
+          <li aria-current="page" className="text-foreground">{product.name}</li>
+        </ol>
+      </nav>
+
+      <ProductPurchase
+        productId={product.id}
+        slug={product.slug}
+        name={product.name}
+        colors={product.colors}
+        variants={variants}
+        media={media}
+        intro={intro}
+        description={product.description}
+        details={details}
+      />
+
+      <div className="mt-28">
+        <Reviews data={data} />
+      </div>
 
       {related.length > 0 && (
-        <section className="space-y-8">
-          <SectionHeading eyebrow="Танд таалагдаж магадгүй" title="Төстэй бараа" href={`/categories/${category.slug}`} cta={category.name} />
-          <ProductGrid products={related} />
+        <section className="mt-28">
+          <SectionHeading eyebrow="Танд таалагдаж магадгүй" title="Хамт сайхан зохицоно" href={`/categories/${category.slug}`} cta={`Бусад ${category.name.toLowerCase()}`} />
+          <div className="mt-10">
+            <ProductGrid products={related} />
+          </div>
         </section>
       )}
     </div>

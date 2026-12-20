@@ -1,21 +1,47 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MinusIcon, PlusIcon, ShoppingBagIcon } from "lucide-react";
+import { MinusIcon, PlusIcon, RotateCcwIcon, SparklesIcon, TruckIcon } from "lucide-react";
 import { CompareToggle } from "@/components/shop/compare";
-import { Price, ProductImage } from "@/components/shop/product-bits";
+import { ProductImage } from "@/components/shop/product-bits";
 import { useShop } from "@/components/shop/shop-provider";
+import { openStylist } from "@/components/shop/stylist";
 import { WishButton } from "@/components/shop/wish-button";
 import type { Color } from "@/db/schema";
-import { cn } from "@/lib/utils";
+import { FREE_SHIPPING_THRESHOLD_MNT } from "@/lib/constants";
+import { cn, formatMnt } from "@/lib/utils";
 
 type Variant = { id: number; sku: string; color: string | null; size: string | null; priceMnt: number; compareAtMnt: number | null; stock: number };
 type Media = { type: "image" | "video"; url: string; alt: string };
 
 const LOW_STOCK = 5;
 
-/** Gallery + options + quantity. Color picks its image; a size must be chosen before adding to the cart. */
-export function ProductPurchase({ productId, slug, name, colors, variants, media }: { productId: number; slug: string; name: string; colors: Color[]; variants: Variant[]; media: Media[] }) {
+/**
+ * Gallery + buy box, laid out like the reference: sticky gallery with vertical thumbnails on the left; on the right
+ * the intro (category, name, rating), price, description, colour, size, quantity + "add · total" + heart, stock dot,
+ * compare / ask the stylist, two perks, then the details accordion. A colour picks its own image; a size must be chosen.
+ */
+export function ProductPurchase({
+  productId,
+  slug,
+  name,
+  colors,
+  variants,
+  media,
+  intro,
+  description,
+  details,
+}: {
+  productId: number;
+  slug: string;
+  name: string;
+  colors: Color[];
+  variants: Variant[];
+  media: Media[];
+  intro: React.ReactNode;
+  description: string;
+  details: React.ReactNode;
+}) {
   const { add } = useShop();
   const [adding, setAdding] = useState(false);
   const colorNames = [...new Set(variants.map((v) => v.color).filter((c): c is string => !!c))];
@@ -39,6 +65,8 @@ export function ProductPurchase({ productId, slug, name, colors, variants, media
   const display = selected ?? forColor[0] ?? variants[0];
   const stock = selected ? selected.stock : forColor.reduce((s, v) => s + v.stock, 0);
   const soldOut = stock === 0;
+  const onSale = display.compareAtMnt != null && display.compareAtMnt > display.priceMnt;
+  const savePct = onSale ? Math.round((1 - display.priceMnt / display.compareAtMnt!) * 100) : 0;
 
   async function addToCart() {
     if (sizes.length && !size) {
@@ -65,11 +93,11 @@ export function ProductPurchase({ productId, slug, name, colors, variants, media
   }
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
+    <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
       {/* Gallery */}
-      <div className="flex flex-col-reverse gap-3 md:flex-row">
+      <div className="flex flex-col-reverse gap-3 md:flex-row md:gap-4 lg:sticky lg:top-24 lg:self-start">
         {gallery.length > 1 && (
-          <ul className="flex gap-3 md:flex-col" aria-label="Зургууд">
+          <ul className="flex gap-3 overflow-x-auto md:flex-col" aria-label="Зургууд">
             {gallery.map((m, i) => (
               <li key={m.url}>
                 <button
@@ -77,7 +105,10 @@ export function ProductPurchase({ productId, slug, name, colors, variants, media
                   onClick={() => setShown(i)}
                   aria-label={`${i + 1}-р зураг`}
                   aria-current={m === current || undefined}
-                  className={cn("relative block size-16 overflow-hidden rounded-xl border-2 bg-muted md:size-20", m === current ? "border-primary" : "border-transparent")}
+                  className={cn(
+                    "relative block h-24 w-19 shrink-0 overflow-hidden rounded-lg bg-muted ring-offset-2 ring-offset-background transition-opacity hover:opacity-100",
+                    m === current ? "ring-2 ring-foreground" : "opacity-70",
+                  )}
                 >
                   {m.type === "video" ? <span className="flex size-full items-center justify-center text-xs">Видео</span> : <ProductImage src={m.url} alt="" sizes="80px" />}
                 </button>
@@ -89,21 +120,35 @@ export function ProductPurchase({ productId, slug, name, colors, variants, media
           {current?.type === "video" ? (
             <ProductVideo src={current.url} label={current.alt || name} />
           ) : (
-            <ProductImage src={current?.url ?? null} alt={current?.alt || name} sizes="(min-width: 1024px) 50vw, 100vw" priority />
+            <ProductImage src={current?.url ?? null} alt={current?.alt || name} sizes="(min-width: 1024px) 45vw, 100vw" priority />
           )}
         </div>
       </div>
 
-      {/* Options */}
-      <div className="space-y-7">
-        <Price priceMnt={display.priceMnt} compareAtMnt={display.compareAtMnt} className="text-2xl" />
+      {/* Buy box */}
+      <div>
+        {intro}
+
+        <p className="mt-6 flex items-baseline gap-3">
+          <span className="text-2xl font-semibold">{formatMnt(display.priceMnt)}</span>
+          {onSale && (
+            <>
+              <s className="text-muted-foreground">
+                <span className="sr-only">Хуучин үнэ </span>
+                {formatMnt(display.compareAtMnt!)}
+              </s>
+              <span className="rounded-full bg-caramel/15 px-2.5 py-0.5 text-xs font-medium text-caramel">{savePct}% хямд</span>
+            </>
+          )}
+        </p>
+        <p className="mt-5 leading-relaxed text-muted-foreground">{description}</p>
 
         {colorNames.length > 0 && (
-          <fieldset>
-            <legend className="mb-3 text-sm">
-              Өнгө: <span className="font-medium">{color}</span>
+          <fieldset className="mt-8">
+            <legend className="text-sm">
+              Өнгө: <span className="text-muted-foreground">{color}</span>
             </legend>
-            <div className="flex flex-wrap gap-2.5">
+            <div className="mt-3 flex flex-wrap gap-3">
               {colorNames.map((c) => (
                 <button
                   key={c}
@@ -115,21 +160,21 @@ export function ProductPurchase({ productId, slug, name, colors, variants, media
                   aria-pressed={c === color}
                   aria-label={c}
                   title={c}
-                  className={cn("size-9 rounded-full border-2 p-0.5 transition", c === color ? "border-primary" : "border-transparent hover:border-border")}
-                >
-                  <span className="block size-full rounded-full border border-foreground/10" style={{ backgroundColor: colors.find((x) => x.name === c)?.hex ?? "#ccc" }} />
-                </button>
+                  className="size-9 rounded-full ring-1 ring-border ring-offset-2 ring-offset-background transition-shadow aria-pressed:ring-2 aria-pressed:ring-foreground"
+                  style={{ backgroundColor: colors.find((x) => x.name === c)?.hex ?? "#ccc" }}
+                />
               ))}
             </div>
           </fieldset>
         )}
 
         {sizes.length > 0 && (
-          <fieldset aria-describedby={sizeError ? "size-error" : undefined}>
-            <legend className="mb-3 text-sm">
-              Размер{size && <>: <span className="font-medium">{size}</span></>}
+          <fieldset className="mt-7" aria-describedby={sizeError ? "size-error" : undefined}>
+            <legend className="text-sm">
+              Размер:{" "}
+              <span className={cn("text-muted-foreground", sizeError && "text-destructive")}>{size ?? (sizeError ? "Размераа сонгоно уу" : "Сонгох")}</span>
             </legend>
-            <div className="flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap gap-2">
               {sizes.map((s) => {
                 const v = forColor.find((x) => x.size === s);
                 const out = !v || v.stock === 0;
@@ -143,11 +188,10 @@ export function ProductPurchase({ productId, slug, name, colors, variants, media
                       setSizeError(false);
                     }}
                     aria-pressed={s === size}
+                    aria-label={out ? `${s}, дууссан` : s}
                     className={cn(
-                      "h-10 min-w-12 rounded-lg border px-3 text-sm transition-colors",
-                      s === size ? "border-primary bg-primary text-primary-foreground" : "hover:border-foreground/40",
-                      out && "cursor-not-allowed text-muted-foreground line-through opacity-50",
-                      sizeError && "border-destructive",
+                      "h-11 min-w-14 rounded-full border px-4 text-sm transition-colors hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background disabled:cursor-not-allowed disabled:text-muted-foreground disabled:line-through disabled:hover:border-border",
+                      sizeError && "border-destructive/50",
                     )}
                   >
                     {s}
@@ -161,23 +205,19 @@ export function ProductPurchase({ productId, slug, name, colors, variants, media
           </fieldset>
         )}
 
-        <p className={cn("text-sm", soldOut ? "text-destructive" : stock <= LOW_STOCK ? "text-caramel" : "text-muted-foreground")}>
-          {soldOut ? "Дууссан" : stock <= LOW_STOCK ? `Зөвхөн ${stock} ширхэг үлдсэн` : "Нөөцөд байгаа · Улаанбаатарт 2–3 хоногт хүргэнэ"}
-        </p>
-
-        <div className="flex gap-3">
+        <div className="mt-8 flex gap-3">
           <div className="flex h-12 items-center rounded-full border">
-            <button type="button" aria-label="Тоо хасах" onClick={() => setQty((q) => Math.max(1, q - 1))} className="flex size-12 items-center justify-center disabled:opacity-40" disabled={qty <= 1}>
+            <button type="button" aria-label="Тоо хасах" onClick={() => setQty((q) => Math.max(1, q - 1))} className="ml-1 flex size-10 items-center justify-center rounded-full hover:bg-muted disabled:opacity-40" disabled={qty <= 1}>
               <MinusIcon className="size-4" />
             </button>
-            <span className="w-6 text-center text-sm tabular-nums" aria-live="polite" aria-label={`Тоо ${qty}`}>
+            <span className="w-8 text-center tabular-nums" aria-live="polite" aria-label={`Тоо ${qty}`}>
               {qty}
             </span>
             <button
               type="button"
               aria-label="Тоо нэмэх"
               onClick={() => setQty((q) => Math.min(q + 1, Math.max(1, Math.min(99, selected?.stock ?? 99))))}
-              className="flex size-12 items-center justify-center"
+              className="mr-1 flex size-10 items-center justify-center rounded-full hover:bg-muted"
             >
               <PlusIcon className="size-4" />
             </button>
@@ -186,16 +226,35 @@ export function ProductPurchase({ productId, slug, name, colors, variants, media
             type="button"
             onClick={addToCart}
             disabled={soldOut || adding}
-            className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 text-base font-medium text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <ShoppingBagIcon className="size-4" />
-            {soldOut ? "Дууссан" : adding ? "Нэмж байна…" : "Сагсанд нэмэх"}
+            {soldOut ? "Дууссан" : adding ? "Нэмж байна…" : `Сагсанд нэмэх · ${formatMnt(display.priceMnt * qty)}`}
+          </button>
+          <WishButton productId={productId} name={name} className="size-12 border bg-transparent shadow-none" />
+        </div>
+
+        <p className="mt-4 flex items-center gap-2 text-sm">
+          <span className={cn("size-2 rounded-full", soldOut ? "bg-destructive" : stock <= LOW_STOCK ? "bg-caramel" : "bg-emerald-600")} />
+          {soldOut ? "Дууссан" : stock <= LOW_STOCK ? `Ердөө ${stock} үлдсэн, яараарай` : "Нөөцөд байгаа · Улаанбаатарт 2–3 хоногт хүргэнэ"}
+        </p>
+
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <CompareToggle item={{ id: productId, slug, name, image: media.find((m) => m.type === "image")?.url ?? null }} withLabel className="h-9 px-3.5" />
+          <button type="button" onClick={openStylist} className="flex items-center gap-1.5 text-sm underline-offset-4 hover:underline">
+            <SparklesIcon className="size-4 text-caramel" /> Энэ барааны талаар стилистээс асуух
           </button>
         </div>
-        <div className="flex flex-wrap gap-3">
-          <WishButton productId={productId} name={name} withLabel />
-          <CompareToggle item={{ id: productId, slug, name, image: media.find((m) => m.type === "image")?.url ?? null }} withLabel />
+
+        <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border text-sm">
+          <p className="flex items-center gap-2.5 bg-card p-4">
+            <TruckIcon className="size-4 shrink-0 text-caramel" /> {formatMnt(FREE_SHIPPING_THRESHOLD_MNT)}-өөс дээш хүргэлт үнэгүй
+          </p>
+          <p className="flex items-center gap-2.5 bg-card p-4">
+            <RotateCcwIcon className="size-4 shrink-0 text-caramel" /> 14 хоногт буцаах боломжтой
+          </p>
         </div>
+
+        {details}
       </div>
     </div>
   );

@@ -9,37 +9,39 @@ import { getUser } from "@/lib/auth/server";
 import { GIFTS_UNDER_MNT } from "@/lib/constants";
 import { getCategories } from "@/server/catalog";
 
-const iconLink = "relative inline-flex size-9 items-center justify-center rounded-full transition-colors hover:bg-muted";
+// Same layout as the reference header: logo, four text links (md+), search (lg+), three icon buttons.
+const NAV: NavLink[] = [
+  { href: "/products", label: "Бүх бараа" },
+  { href: "/products?sort=newest", label: "Шинэ бараа" },
+  { href: `/products?max=${GIFTS_UNDER_MNT}`, label: "350 мянгаас доош бэлэг" },
+  { href: "/compare", label: "Харьцуулах" },
+];
+
+const iconLink = "relative inline-flex size-9 items-center justify-center rounded-full transition-colors hover:bg-muted [&_svg]:size-5";
 
 export async function Header() {
   const categories = await getCategories();
-  const links: NavLink[] = [
-    { href: "/products", label: "Бүх бараа" },
-    ...categories.map((c) => ({ href: `/categories/${c.slug}`, label: c.name })),
-    { href: `/products?max=${GIFTS_UNDER_MNT}`, label: "Бэлэг" },
-  ];
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/75 backdrop-blur-lg supports-backdrop-filter:bg-background/65">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-4 sm:px-6">
-        <MobileNav links={links} />
+    <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
+      <div className="mx-auto flex h-18 w-full max-w-7xl items-center gap-6 px-4 sm:px-6">
+        <MobileNav links={NAV} categories={categories.map((c) => ({ href: `/categories/${c.slug}`, label: c.name }))} />
         <Logo className="shrink-0" />
-        <nav aria-label="Үндсэн цэс" className="ml-4 hidden items-center xl:flex">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className="rounded-full px-2.5 py-1.5 text-sm whitespace-nowrap text-foreground/80 transition-colors hover:bg-muted hover:text-foreground">
+        <nav aria-label="Үндсэн цэс" className="hidden gap-7 text-sm md:flex">
+          {NAV.map((l) => (
+            <Link key={l.href} href={l.href} className="whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground">
               {l.label}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-1">
-          <HeaderSearch className="mr-1 hidden w-52 md:block 2xl:w-64" />
+        <HeaderSearch className="ml-auto hidden w-64 lg:block xl:w-72" />
+        <div className="ml-auto flex items-center gap-0.5 lg:ml-0">
           <Link href="/wishlist" aria-label="Хадгалсан бараа" className={`${iconLink} hidden sm:inline-flex`}>
-            <HeartIcon className="size-5" />
+            <HeartIcon />
           </Link>
           <Suspense fallback={<AccountLink signedIn={null} />}>
             <SessionAccountLink />
           </Suspense>
           <CartButton />
-
         </div>
       </div>
     </header>
@@ -48,16 +50,15 @@ export async function Header() {
 
 async function SessionAccountLink() {
   const user = await getUser();
-  return <AccountLink signedIn={user ? (user.name || user.email) : false} />;
+  return <AccountLink signedIn={user ? user.name || user.email : false} />;
 }
 
-/** `null` = session not known yet (streaming fallback). */
+/** `null` = session not known yet (streaming fallback). Signed out: a plain icon to sign in, as in the reference. */
 function AccountLink({ signedIn }: { signedIn: string | false | null }) {
   if (signedIn === false) {
     return (
-      <Link href="/auth/sign-in" className="inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-colors hover:bg-muted">
-        <UserIcon className="size-4" />
-        Нэвтрэх
+      <Link href="/auth/sign-in" aria-label="Нэвтрэх" className={iconLink}>
+        <UserIcon />
       </Link>
     );
   }
@@ -68,7 +69,7 @@ function AccountLink({ signedIn }: { signedIn: string | false | null }) {
           {signedIn.trim().charAt(0).toUpperCase()}
         </span>
       ) : (
-        <UserIcon className="size-5" />
+        <UserIcon />
       )}
     </Link>
   );
