@@ -18,7 +18,19 @@ export const auth = createNeonAuth({
 // One session lookup per request, however many components ask. Reads cookies, so render callers inside <Suspense>.
 export const getUser = cache(async () => {
   await connection(); // stop prerendering here, before the SDK touches cookies
-  const user = (await auth.getSession()).data?.user;
+  let user;
+  try {
+    user = (await auth.getSession()).data?.user;
+  } catch (error) {
+    // proxy.ts refreshes the session before every page, so the SDK should never need to write cookies here. If it
+    // still tries (e.g. the refresh in the proxy failed), Next refuses cookie writes during a render: treat this one
+    // request as signed out instead of crashing the page; the next request's proxy run repairs the cookies.
+    if (error instanceof Error && error.message.startsWith("Cookies can only be modified")) {
+      console.warn("[auth] session refresh needed during render; proxy.ts should have done it");
+      return null;
+    }
+    throw error;
+  }
   // `role` comes from Neon Auth's admin plugin ("admin" | "user"); the SDK's user type doesn't declare it.
   return user ? (user as typeof user & { role?: string | null }) : null;
 });
