@@ -56,7 +56,7 @@
 ### Netlify дээр байршуулах бол
 
 - ☐ Production орчныг апп өөрөө таньдаг: Netlify-ийн build-ийн `CONTEXT` (`production` / `deploy-preview` / `branch-deploy`) нь `APP_ENV` болж кодонд суудаг (`next.config.ts`, `src/lib/deploy-env.ts`). Тиймээс Vercel-ийн адил production дээр mock төлбөр, seed хориглогдож, preview-ууд хайлтаас нуугдана. Хүсвэл Netlify UI-д `APP_ENV=production` гэж шууд тохируулж болно.
-- ☐ **Cron:** `vercel.json`-ийн 5 минут тутмын `/api/cron/reconcile` Netlify дээр ажиллахгүй. Netlify-ийн scheduled function (эсвэл гадны cron) `Authorization: Bearer <CRON_SECRET>`-тэйгээр энэ хаягийг 5 минут тутам дуудах ёстой [шалгах: тохируулаагүй].
+- ☐ **Cron:** `vercel.json`-ийн cron Netlify дээр ажилладаггүй тул `netlify/functions/reconcile.mts` (scheduled function) 5 минут тутам `/api/cron/reconcile`-ийг `Authorization: Bearer <CRON_SECRET>`-тэй дууддаг. Зөвхөн published production deploy дээр ажиллана. Netlify-д `CRON_SECRET`, `NEXT_PUBLIC_APP_URL` тохируулсан байх ёстой. Deploy хийсний дараа Netlify → Logs → Functions → `reconcile` дээр «Run now» дарж `[cron] reconcile {…}` гарч байгааг шалгана [шалгах: route-ийн ажиллах хугацаа Netlify-ийн function timeout-д багтаж буйг].
 
 ## 2. Neon (өгөгдлийн сан ба нэвтрэлт)
 
