@@ -53,6 +53,11 @@
 
 ---
 
+### Netlify дээр байршуулах бол
+
+- ☐ Production орчныг апп өөрөө таньдаг: Netlify-ийн build-ийн `CONTEXT` (`production` / `deploy-preview` / `branch-deploy`) нь `APP_ENV` болж кодонд суудаг (`next.config.ts`, `src/lib/deploy-env.ts`). Тиймээс Vercel-ийн адил production дээр mock төлбөр, seed хориглогдож, preview-ууд хайлтаас нуугдана. Хүсвэл Netlify UI-д `APP_ENV=production` гэж шууд тохируулж болно.
+- ☐ **Cron:** `vercel.json`-ийн 5 минут тутмын `/api/cron/reconcile` Netlify дээр ажиллахгүй. Netlify-ийн scheduled function (эсвэл гадны cron) `Authorization: Bearer <CRON_SECRET>`-тэйгээр энэ хаягийг 5 минут тутам дуудах ёстой [шалгах: тохируулаагүй].
+
 ## 2. Neon (өгөгдлийн сан ба нэвтрэлт)
 
 - ☐ Branch-ийн бүтэц: **`main`** = production (бодит өгөгдөл); **`dev`** = таны хөгжүүлэлт болон CI-ийн эх (seed-тэй); **`staging`** = 100₮-ийн туршилт (`dev`-ээс үүсгэнэ).
@@ -64,7 +69,7 @@
   Remove-Item Env:DATABASE_URL_UNPOOLED
   ```
 - ☐ **Production-д `db:seed` хэзээ ч ажиллуулахгүй.** Seed доторх захиалга, сэтгэгдэл зохиомол.
-  - Скрипт `VERCEL_ENV`/`NODE_ENV=production` үед л татгалздаг. Компьютер дээрээ `main`-ийн URL-тай ажиллуулбал ямар ч хамгаалалт байхгүй — болгоомжтой байгаарай. Production-ийн ангилал, барааг админ хэсгээс (`/admin/products/new`) оруулна. Ангиллын хүснэгтийг эхлээд дүүргэх шаардлагатай [шалгах: ангиллыг `dev`-ээс хуулах эсвэл SQL-ээр оруулах].
+  - Скрипт production орчинд (`APP_ENV`/`VERCEL_ENV`/Netlify `CONTEXT`=production) эсвэл `NODE_ENV=production` үед л татгалздаг. Компьютер дээрээ `main`-ийн URL-тай ажиллуулбал ямар ч хамгаалалт байхгүй — болгоомжтой байгаарай. Production-ийн ангилал, барааг админ хэсгээс (`/admin/products/new`) оруулна. Ангиллын хүснэгтийг эхлээд дүүргэх шаардлагатай [шалгах: ангиллыг `dev`-ээс хуулах эсвэл SQL-ээр оруулах].
 - ☐ Neon Auth (`main` branch):
   - Configuration → Domains: `https://ДОМЭЙН` нэмнэ. `staging` branch-д `https://staging.ДОМЭЙН` нэмнэ.
   - **Allow Localhost-ийг production branch дээр унтраана.** Neon-ий production checklist-ийн шаардлага.

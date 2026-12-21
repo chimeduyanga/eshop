@@ -15,7 +15,7 @@ const notFound = () => new Response("not found", { status: 404 });
 
 export async function POST(request: Request, ctx: RouteContext<"/api/dev/mock-pay/[invoiceId]">) {
   const env = paymentsEnv();
-  if (env.VERIFY_MN_MODE !== "mock" || env.VERCEL_ENV === "production") return notFound();
+  if (env.VERIFY_MN_MODE !== "mock" || env.DEPLOY_ENV === "production") return notFound();
   const user = await getUser();
   if (!user) return new Response("unauthorized", { status: 401 });
   const { invoiceId } = await ctx.params;
