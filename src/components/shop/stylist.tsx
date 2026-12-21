@@ -7,7 +7,7 @@ import { useCompare } from "@/components/shop/compare";
 import { LogoMark } from "@/components/shop/logo";
 import { ProductImage } from "@/components/shop/product-bits";
 import { useShop } from "@/components/shop/shop-provider";
-import { CHAT_SUGGESTIONS, MAX_MESSAGE_CHARS, splitNdjson, type ChatEvent, type ChatOrder, type ChatProduct } from "@/lib/ai";
+import { CHAT_SUGGESTIONS, FREE_CHAT_MESSAGES, MAX_MESSAGE_CHARS, splitNdjson, type ChatEvent, type ChatOrder, type ChatProduct } from "@/lib/ai";
 import { STORE_NAME } from "@/lib/constants";
 import { cn, formatMnt } from "@/lib/utils";
 
@@ -178,6 +178,20 @@ export function StylistChat() {
               {mode === "mock" ? "Жишээ горим · AI холбогдоогүй" : mode === "live" ? "AI туслах · каталогийг бүхэлд нь мэднэ" : "AI туслах"}
             </p>
           </div>
+          {credits !== null && (
+            <span
+              title="Өнөөдрийн үнэгүй асуулт (нэг төхөөрөмжөөс)"
+              aria-label={`Өнөөдөр ${credits}/${FREE_CHAT_MESSAGES} үнэгүй асуулт үлдсэн`}
+              data-testid="stylist-credits-badge"
+              className={cn(
+                "inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-xs font-medium tabular-nums",
+                credits === 0 ? "border-destructive/30 bg-destructive/10 text-destructive" : "bg-secondary",
+              )}
+            >
+              <SparklesIcon className="size-3" aria-hidden />
+              {credits}/{FREE_CHAT_MESSAGES}
+            </span>
+          )}
           <button type="button" aria-label="Стилистийг хаах" onClick={close} className="grid size-9 place-items-center rounded-full hover:bg-muted">
             <XIcon className="size-4" />
           </button>

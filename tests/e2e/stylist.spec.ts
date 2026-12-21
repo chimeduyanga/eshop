@@ -57,12 +57,14 @@ test("chat UI: open from the home page, chip → product cards, one-tap add, cre
   await expect(chat).toBeVisible();
   await expect(chat.getByText("Жишээ горим · AI холбогдоогүй")).toBeVisible();
   await expect(chat.getByTestId("stylist-credits")).toContainText("Өнөөдөр 3 үнэгүй асуулт үлдсэн");
+  await expect(chat.getByTestId("stylist-credits-badge")).toHaveText("3/3");
 
   await chat.getByRole("button", { name: "Уншлагын буланд гэрэл" }).click();
   const cards = chat.getByRole("list", { name: "Санал болгосон бараа" });
   await expect(cards.getByRole("link", { name: "Pleated Linen Table Lamp" })).toBeVisible();
   await expect(chat.getByTestId("stylist-answer").last()).toContainText("хамгийн их тохирох");
   await expect(chat.getByTestId("stylist-credits")).toContainText("Өнөөдөр 2 үнэгүй асуулт үлдсэн");
+  await expect(chat.getByTestId("stylist-credits-badge")).toHaveText("2/3");
 
   await cards.getByRole("listitem").filter({ hasText: "Pleated Linen Table Lamp" }).getByRole("button", { name: "Нэмэх" }).click();
   await expect(page.getByRole("dialog", { name: "Таны сагс" })).toBeVisible();
@@ -74,10 +76,12 @@ test("chat UI: open from the home page, chip → product cards, one-tap add, cre
   await chat.getByLabel("Стилистэд бичих").fill("1 сая хүртэл сандал");
   await chat.getByRole("button", { name: "Илгээх" }).click();
   await expect(chat.getByTestId("stylist-credits")).toContainText("Өнөөдөр 1 үнэгүй");
+  await expect(chat.getByTestId("stylist-credits-badge")).toHaveText("1/3");
   await chat.getByLabel("Стилистэд бичих").fill("Ваар");
   await expect(chat.getByRole("button", { name: "Илгээх" })).toBeEnabled(); // the previous answer has finished streaming
   await chat.getByLabel("Стилистэд бичих").press("Enter");
   await expect(chat.getByTestId("stylist-credits")).toContainText("Өнөөдөр 0 үнэгүй");
+  await expect(chat.getByTestId("stylist-credits-badge")).toHaveText("0/3");
   await expect(chat.getByLabel("Стилистэд бичих")).toBeDisabled();
   await expect(chat.getByLabel("Стилистэд бичих")).toHaveAttribute("placeholder", "Өнөөдрийн үнэгүй асуулт дууссан");
 
