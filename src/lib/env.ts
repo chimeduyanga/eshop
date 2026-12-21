@@ -1,9 +1,11 @@
 import "server-only";
 import { z } from "zod";
+import { deployEnv } from "@/lib/deploy-env";
 
 // Env is validated per feature, on first use: a missing/invalid variable fails loudly where it is needed,
 // and a feature that isn't configured yet (OpenAI before phase 8, Resend before phase 9) doesn't break the rest.
-// Secrets live only in .env / Vercel env — never in code, logs or chat.
+// Secrets live only in .env / the host's env settings (Vercel or Netlify) — never in code, logs or chat.
+// DEPLOY_ENV is not read from the environment: lazy() fills it from deployEnv() (APP_ENV / VERCEL_ENV / Netlify CONTEXT).
 
 const payments = z
   .object({
@@ -18,10 +20,10 @@ const payments = z
       .pipe(z.string().min(16).optional()),
     EBARIMT_ENABLED: z.stringbool().default(false),
     CRON_SECRET: z.string().min(16),
-    VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
+    DEPLOY_ENV: z.enum(["production", "preview", "development"]).optional(),
   })
   .superRefine((v, ctx) => {
-    if (v.VERCEL_ENV === "production" && v.VERIFY_MN_MODE === "mock") {
+    if (v.DEPLOY_ENV === "production" && v.VERIFY_MN_MODE === "mock") {
       ctx.addIssue({ code: "custom", path: ["VERIFY_MN_MODE"], message: "mock mode is not allowed in production" });
     }
     if (v.VERIFY_MN_MODE === "live" && !v.VERIFY_MN_API_KEY?.startsWith("vrf_")) {
@@ -47,11 +49,11 @@ const ai = z
     NEXT_PUBLIC_FINGERPRINT_PUBLIC_API_KEY: z.preprocess(blankToUndefined, z.string().min(1).optional()),
     NEXT_PUBLIC_FINGERPRINT_REGION: z.preprocess(blankToUndefined, z.enum(["us", "eu", "ap"]).default("ap")),
     FINGERPRINT_RULESET_ID: z.preprocess(blankToUndefined, z.string().min(1).optional()),
-    VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
+    DEPLOY_ENV: z.enum(["production", "preview", "development"]).optional(),
   })
   .superRefine((v, ctx) => {
     if (v.AI_MODE === "live" && !v.OPENAI_API_KEY) ctx.addIssue({ code: "custom", path: ["OPENAI_API_KEY"], message: "required when AI_MODE=live" });
-    if (v.VERCEL_ENV === "production") {
+    if (v.DEPLOY_ENV === "production") {
       if (v.AI_MODE === "mock") ctx.addIssue({ code: "custom", path: ["AI_MODE"], message: "mock mode is not allowed in production" });
       if (!v.FINGERPRINT_SECRET_API_KEY) ctx.addIssue({ code: "custom", path: ["FINGERPRINT_SECRET_API_KEY"], message: "required in production" });
     }
@@ -64,10 +66,10 @@ const email = z
     EMAIL_FROM: z.string().min(3),
     ADMIN_ALERT_EMAIL: z.preprocess(blankToUndefined, z.email().optional()),
     NEXT_PUBLIC_APP_URL: z.url(),
-    VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
+    DEPLOY_ENV: z.enum(["production", "preview", "development"]).optional(),
   })
   .superRefine((v, ctx) => {
-    if (v.VERCEL_ENV === "production") {
+    if (v.DEPLOY_ENV === "production") {
       if (!v.RESEND_API_KEY) ctx.addIssue({ code: "custom", path: ["RESEND_API_KEY"], message: "required in production" });
       if (!v.ADMIN_ALERT_EMAIL) ctx.addIssue({ code: "custom", path: ["ADMIN_ALERT_EMAIL"], message: "required in production" });
     }
@@ -77,7 +79,7 @@ function lazy<T extends z.ZodType>(name: string, schema: T) {
   let value: z.infer<T> | undefined;
   return (): z.infer<T> => {
     if (value) return value;
-    const r = schema.safeParse(process.env);
+    const r = schema.safeParse({ ...process.env, DEPLOY_ENV: deployEnv() });
     if (!r.success) {
       // Names only — never values.
       const fields = r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
@@ -87,9 +89,9 @@ function lazy<T extends z.ZodType>(name: string, schema: T) {
   };
 }
 
-/** Launch check (scripts/check-launch.ts): every feature validated as if on Vercel production. Names only. */
+/** Launch check (scripts/check-launch.ts): every feature validated as if in production. Names only. */
 export function productionEnvIssues(env: Record<string, string | undefined>) {
-  const asProduction = { ...env, VERCEL_ENV: "production" };
+  const asProduction = { ...env, DEPLOY_ENV: "production" };
   const features = { payments, media, ai, email } as const;
   return Object.entries(features).flatMap(([name, schema]) => {
     const r = schema.safeParse(asProduction);

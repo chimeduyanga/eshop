@@ -5,9 +5,10 @@ import { drizzle } from "drizzle-orm/neon-serverless";
 import * as s from "../src/db/schema.ts";
 import { createHash } from "node:crypto";
 import { anchorFrom, fingerprint, seedDatabase } from "./seed-core.ts";
+import { isProductionDeploy } from "../src/lib/deploy-env.ts";
 
 // Seed orders are fake (@example.com customers): never load them into production.
-if (process.env.VERCEL_ENV === "production" || process.env.NODE_ENV === "production") {
+if (isProductionDeploy() || process.env.NODE_ENV === "production") {
   throw new Error("Refusing to seed a production environment.");
 }
 const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;

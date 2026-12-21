@@ -53,6 +53,11 @@
 
 ---
 
+### Netlify дээр байршуулах бол
+
+- ☐ Production орчныг апп өөрөө таньдаг: Netlify-ийн build-ийн `CONTEXT` (`production` / `deploy-preview` / `branch-deploy`) нь `APP_ENV` болж кодонд суудаг (`next.config.ts`, `src/lib/deploy-env.ts`). Тиймээс Vercel-ийн адил production дээр mock төлбөр, seed хориглогдож, preview-ууд хайлтаас нуугдана. Хүсвэл Netlify UI-д `APP_ENV=production` гэж шууд тохируулж болно.
+- ☐ **Cron:** `vercel.json`-ийн cron Netlify дээр ажилладаггүй тул `netlify/functions/reconcile.mts` (scheduled function) 5 минут тутам `/api/cron/reconcile`-ийг `Authorization: Bearer <CRON_SECRET>`-тэй дууддаг. Зөвхөн published production deploy дээр ажиллана. Netlify-д `CRON_SECRET`, `NEXT_PUBLIC_APP_URL` тохируулсан байх ёстой. Deploy хийсний дараа Netlify → Logs → Functions → `reconcile` дээр «Run now» дарж `[cron] reconcile {…}` гарч байгааг шалгана [шалгах: route-ийн ажиллах хугацаа Netlify-ийн function timeout-д багтаж буйг].
+
 ## 2. Neon (өгөгдлийн сан ба нэвтрэлт)
 
 - ☐ Branch-ийн бүтэц: **`main`** = production (бодит өгөгдөл); **`dev`** = таны хөгжүүлэлт болон CI-ийн эх (seed-тэй); **`staging`** = 100₮-ийн туршилт (`dev`-ээс үүсгэнэ).
@@ -64,7 +69,7 @@
   Remove-Item Env:DATABASE_URL_UNPOOLED
   ```
 - ☐ **Production-д `db:seed` хэзээ ч ажиллуулахгүй.** Seed доторх захиалга, сэтгэгдэл зохиомол.
-  - Скрипт `VERCEL_ENV`/`NODE_ENV=production` үед л татгалздаг. Компьютер дээрээ `main`-ийн URL-тай ажиллуулбал ямар ч хамгаалалт байхгүй — болгоомжтой байгаарай. Production-ийн ангилал, барааг админ хэсгээс (`/admin/products/new`) оруулна. Ангиллын хүснэгтийг эхлээд дүүргэх шаардлагатай [шалгах: ангиллыг `dev`-ээс хуулах эсвэл SQL-ээр оруулах].
+  - Скрипт production орчинд (`APP_ENV`/`VERCEL_ENV`/Netlify `CONTEXT`=production) эсвэл `NODE_ENV=production` үед л татгалздаг. Компьютер дээрээ `main`-ийн URL-тай ажиллуулбал ямар ч хамгаалалт байхгүй — болгоомжтой байгаарай. Production-ийн ангилал, барааг админ хэсгээс (`/admin/products/new`) оруулна. Ангиллын хүснэгтийг эхлээд дүүргэх шаардлагатай [шалгах: ангиллыг `dev`-ээс хуулах эсвэл SQL-ээр оруулах].
 - ☐ Neon Auth (`main` branch):
   - Configuration → Domains: `https://ДОМЭЙН` нэмнэ. `staging` branch-д `https://staging.ДОМЭЙН` нэмнэ.
   - **Allow Localhost-ийг production branch дээр унтраана.** Neon-ий production checklist-ийн шаардлага.

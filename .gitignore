@@ -36,3 +36,6 @@ next-env.d.ts
 
 # teacher's spec (kept locally, not in the repo)
 buten-prompt.pdf
+
+# Local Netlify folder
+.netlify
